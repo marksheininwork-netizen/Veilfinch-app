@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'unsafe-inline';connect-src 'none'">
+<title>Veilfinch • Local review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px;min-width:330px;width:420px;max-width:100vw;color:#102348;font:15px/1.5 system-ui;background:white}img{width:165px;margin-left:-12px}h1{font-size:24px;letter-spacing:-1px;margin:8px 0}small{color:#53627c}textarea{width:100%;padding:14px;background:#f3f8f9;border:1px solid #bfced2;resize:vertical;border-radius:12px;font:inherit}button{border:none;border-radius:10px;padding:11px;background:#0d2850;color:white;font-weight:600;cursor:pointer}button+button{color:#123;background:#d4f7ef}p{color:#056557;font-weight:600}input{display:block;margin:10px 0}
+</style>
+<strong><svg aria-hidden="true" width="40" height="36" viewBox="0 0 100 80"><path fill="#07ac91" fill-rule="evenodd" d="M0 78L59 10Q76 -5 88 12L100 17L88 23L84 44L57 73L34 61ZM19 56L52 36L77 27Q67 54 48 53Z"/><circle cx="76" cy="14" r="3.5" fill="#0c2140"/></svg>Veilfinch
+</strong><h1>Check before you share</h1>
+<small>Local review • Text only. Some sensitive details may be missed.</small>
+<input type=file id="file" aria-label="Open text file" accept=".txt,.csv,.md">
+<textarea id="draft" spellcheck="false" autocomplete="off" rows="6" aria-label="Review text" placeholder="Paste text or choose a TXT, CSV or Markdown file"></textarea>
+<p id="statusLine" role="status"></p>
+<button id="mask">Redact matches</button> <button id="sample">Try example</button> <button id="clear">Clear</button>
+<div><small>Review the result before copying. Nothing is sent automatically.</small></div>
+<script src="scan.js"></script><script src="review.js"></script></html>

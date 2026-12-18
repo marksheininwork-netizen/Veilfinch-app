@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"Veilfinch – AI Privacy Check","version":"0.1.0","action":{"default_popup":"index.html"},"content_scripts":[{"matches":["https://chatgpt.com/*","https://claude.ai/*","https://gemini.google.com/*"],"js":["scan.js","guard.js"],"run_at":"document_start"}]}
