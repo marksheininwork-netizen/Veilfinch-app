@@ -1,14 +1,13 @@
 const $=id=>document.getElementById(id)
 const notice=t=>$('notice').textContent=t
-function tab(photo){
- $('photoPane').hidden=!photo
- $('textPane').hidden=photo
- $('photoTab').setAttribute('aria-pressed',String(photo))
- $('textTab').setAttribute('aria-pressed',String(!photo))
+const tabs=['text','photo','mail']
+for(const name of tabs) $(name+'Tab').onclick=()=>{
+ for(const other of tabs){
+  $(other+'Pane').hidden=name!==other
+  $(other+'Tab').setAttribute('aria-pressed',String(name===other))
+ }
  notice('')
 }
-$('textTab').onclick=()=>tab(false)
-$('photoTab').onclick=()=>tab(true)
 function review(){
  const original=$('input').value,term=$('term').value.trim()
  const custom=term&&original.includes(term)
@@ -17,7 +16,7 @@ function review(){
  $('count').textContent=!original?'Ready to check':hits.length?hits.length+' categories flagged':'No known matches'
  $('tags').textContent=hits.join(' · ')
  $('result').textContent=clean||'Your preview will appear here.'
- $('copy').disabled=!original
+ $('download').disabled=$('copy').disabled=!original
  notice('')
 }
 $('input').oninput=$('term').oninput=review
@@ -86,6 +85,64 @@ $('save').onclick=()=>{
 }
 $('reset').onclick=()=>{
  for(const id of ['input','term','file','photo'])$(id).value=''
- clearImage();review()
+ clearImage();review();$('mail').value='';$('audit').replaceChildren();mailBatch++
 }
 review()
+$('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.download='reviewed.txt'
+ a.href=URL.createObjectURL(new Blob([$('result').textContent],{type:'text/plain;charset=utf-8'}))
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+let mailBatch=0
+$('mail').onchange=async e=>{
+ const files=Array.from(e.target.files),batch=++mailBatch
+ const list=$('audit')
+ list.replaceChildren()
+ if(files.length>30)return notice('Select at most 30 messages.')
+ let flagged=0,partial=0,skipped=0
+ for(const [i,file] of files.entries()){
+  const row=document.createElement('details'),label=document.createElement('summary')
+  row.append(label)
+  const title='Message '+(i+1)+' · '
+  try{
+   if(file.size>2000000||!file.name.toLowerCase().endsWith('.eml'))throw Error()
+   const source=await file.text()
+   if(batch!==mailBatch)return
+   const {hits,clean,incomplete}=reviewEmail(source)
+   if(incomplete)partial++
+   if(hits.length)flagged++
+   label.textContent=title+(hits.join(', ')||'No patterns found')+(incomplete?' · Partial check':'')
+   const pre=document.createElement('pre')
+   pre.textContent=clean.slice(0,1800)+(clean.length>1800?'…':'')
+   row.append(pre)
+  }catch{skipped++;label.textContent=title+'Skipped — unreadable, invalid or too large'}
+  list.append(row)
+ }
+ notice(files.length+' selected · '+flagged+' flagged · '+partial+' partial · '+skipped+' skipped. Review originals manually.')
+}
+$('mailDemo').onclick=()=>{
+ const sample=new DataTransfer()
+ for(const body of ['Contact test@example.org','Call 212-555-0147','The meeting starts at noon.']){
+ sample.items.add(new File(['Subject: Sample message\nContent-Type: text/plain\n\n'+body],'sample.eml',{type:'message/rfc822'}))
+ }
+ $('mail').files=sample.files
+ $('mail').dispatchEvent(new Event('change'))
+}
+$('photoDemo').onclick=()=>{
+ const example=document.createElement('canvas')
+ example.width=960;example.height=420
+ const brush=example.getContext('2d')
+ brush.fillStyle='#e3f7f1';brush.fillRect(0,0,960,420)
+ brush.fillStyle='#113652';brush.font='bold 32px system-ui'
+ brush.fillText('Booking confirmation   /   SAMPLE',58,84)
+ brush.font='28px system-ui'
+ ;['Guest: Alex Chen','Email: alex@example.org','Reference: VF-00374'].forEach((line,i)=>brush.fillText(line,58,175+65*i))
+ example.toBlob(blob=>{
+ const sample=new DataTransfer()
+ sample.items.add(new File([blob],'sample.png',{type:'image/png'}))
+ $('photo').files=sample.files
+ $('photo').dispatchEvent(new Event('change'))
+ })
+}
